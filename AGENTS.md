@@ -15,6 +15,15 @@
 - 사용자의 직접적인 채팅 지시는 본 문서의 내용보다 항상 우선합니다.
 - 결과보고는 항상 50줄이내로, 전문용어 사용 금지, 50줄 이상이면 보고내용 이어짐을 표시한다.
 
+### 세션 시작 체크리스트 (R-02 반영, Must)
+
+오케스트레이터는 세션 시작 시 아래 순서로 확인한다.
+
+1. `AGENTS.md` 참조 — 현재 Phase/Cycle 상태 파악
+2. `docs/agents/log.md` 참조 — 직전 사이클 진행 상태 확인
+3. **`docs/산출물규격/` 존재 여부 확인** — 해당 단계 규격 파일 로드 (예: `phase2_아키텍처/아키텍처_규격.md`)
+4. 이전 Gate 승인기록에 규격 대조표가 미첨부된 경우 소급 보완 여부 사용자에게 확인
+
 공통 규칙은 메인 AGENTS.md를 적용한다. 메인이 명시적으로 위임한 단계별 세부 규칙은 해당 단계 문서(개념설계_AGENTS.md, 아키텍처_AGENTS.md, 상세설계_AGENTS.md, 구현_테스트_AGENTS.md)를 적용한다.
 
 ---
@@ -62,6 +71,21 @@
 - **Gate 통과 조건**: 이전 Phase의 사용자 승인 없이 다음 Phase 진입을 절대 금지합니다.
 
 완료 판단 보고는 Gate 승인 전 검증 문서이며, 승인 기록은 사용자 승인 후 확정하는 문서다. 두 문서는 별개이며 순서가 있다.
+
+### 규격 대조표 첨부 의무 (R-01 반영, Must)
+
+Gate 승인 요청 시 완료 판단 보고에 **해당 단계 `docs/산출물규격/` 체크리스트 대조표를 반드시 첨부**해야 한다.
+
+| 단계 | 규격 파일 | 체크리스트 ID |
+|---|---|---|
+| Phase 1 Gate 1 | `docs/산출물규격/phase1_기능목표/기능목표_규격.md` | F1~F8 |
+| Phase 2 Gate 2 | `docs/산출물규격/phase2_아키텍처/아키텍처_규격.md` | A1~A9 |
+| Phase 2.5 Gate | `docs/산출물규격/phase2.5_상세설계/상세설계_규격.md` | D1~D9 |
+| Phase 3 Gate 3 | `docs/산출물규격/phase3_구현테스트/구현테스트_규격.md` | C1~C9 |
+
+**규격 대조표 없이 제출된 Gate 승인 요청은 반려한다.**
+
+---
 
 ### 미완료 추적 규칙 (Must)
 
@@ -252,22 +276,38 @@ docs/agents/
       02_검토_claude.md
       03_재작성_codex.md
       04_취합_claude.md
-      05_승인기록.md
+      05_승인기록.md   # 규격 대조표(F1~F8) 반드시 포함
   phase2-아키텍처/
     cycle-NN/... (상동)
+    cycle-NN/05_승인기록.md   # 규격 대조표(A1~A9) 반드시 포함
     api_contract.md   # §4.1 API 단일 버전 계약 파일 (아키텍처_AGENTS.md §9 연동)
+  phase2.5-상세설계/
+    module_[모듈명].md        # §2 형식의 모듈 명세
+    ui_[화면ID]_[화면명].md  # §3 형식의 UI 화면 명세
+    api_[경로축약].md         # §4 형식의 API 명세
+    prompts_cycle-NN.md       # §5 Codex 실행용 prompts
+    gate_checklist.md         # 상세설계 Gate 체크리스트 + 규격 대조표(D1~D9)
   phase3-구현/
     cycle-NN/
       01_변경요약_<author>.md
       02_검토_<reviewer>.md
       03_재수행_<author>.md
       04_검토_<reviewer>.md
-      05_완료판단.md
+      05_완료판단.md   # 규격 대조표(C1~C9) 반드시 포함
   log.md   <-- 오케스트레이터가 사이클 진행 상태, 역할, 승인 여부를 타임스탬프와 함께 기록
 
-docs/design/                          # UI 구현 사이클 필수 참조 자산
-  diagrams/                           # 화면별 PNG 와이어프레임 (wf_NN_*.png)
-  pdf/                                # 통합 화면 설계서, 화면 목록 파일
+docs/design/                          # Phase 2 아키텍처 완료 후 반드시 생성 (R-03 반영)
+  diagrams/                           # 화면별 HTML 와이어프레임 (wf_NN_*.html) — Gate 2 전 필수
+  pdf/                                # 필수 설계서 (Gate 2 전 필수):
+                                      #   화면목록.html — SCR-01~N 목록표
+                                      #   통합설계서.html — 아키텍처 전체 명세
+
+docs/산출물규격/                       # Gate 승인 시 의무 참조 (R-02 반영)
+  README.md                           # 규격 대조표 첨부 의무 명시
+  phase1_기능목표/기능목표_규격.md     # F1~F8
+  phase2_아키텍처/아키텍처_규격.md     # A1~A9
+  phase2.5_상세설계/상세설계_규격.md  # D1~D9
+  phase3_구현테스트/구현테스트_규격.md # C1~C9
 ```
 
 ---
