@@ -141,4 +141,43 @@
 | D2 | `docs/산출물/phase4/` 2개 파일 모두 생성 | ✅ / ❌ |
 | D3 | 최종 감사 리포트 전항목 ✅ | ✅ / ❌ |
 
-전항목 ✅ 확인 후 사용자에게 최종 Gate 승인을 요청합니다.
+전항목 ✅ 확인 후 아래 **PDF 변환**을 실행하고, 사용자에게 최종 Gate 승인을 요청합니다.
+
+---
+
+## PDF 변환 (필수 — 생략 불가)
+
+**MD 파일 작성 완료 후 반드시 아래 명령을 실행하여 PDF를 생성합니다.**
+사용자가 보는 납품물은 PDF입니다. MD 파일만 있는 상태는 미완료입니다.
+
+```powershell
+# Phase 3 PDF 변환
+$out3 = "docs/산출물/phase3"
+npx md-to-pdf "$out3/01_소프트웨어설계서.md"
+npx md-to-pdf "$out3/02_단위테스트_절차서.md"
+npx md-to-pdf "$out3/03_통합테스트_절차서.md"
+npx md-to-pdf "$out3/04_소스코드_감사리포트.md"
+npx md-to-pdf "$out3/05_취합_변경사유서.md"
+
+# Phase 4 PDF 변환
+$out4 = "docs/산출물/phase4"
+npx md-to-pdf "$out4/01_품질검증_결과서.md"
+npx md-to-pdf "$out4/02_최종_감사리포트.md"
+```
+
+변환 후 생성 확인:
+```powershell
+Get-ChildItem "docs/산출물/phase3","docs/산출물/phase4" -Filter "*.pdf"
+```
+
+| 생성 PDF | 확인 |
+|---|---|
+| `phase3/01_소프트웨어설계서.pdf` | ✅ / ❌ |
+| `phase3/02_단위테스트_절차서.pdf` | ✅ / ❌ |
+| `phase3/03_통합테스트_절차서.pdf` | ✅ / ❌ |
+| `phase3/04_소스코드_감사리포트.pdf` | ✅ / ❌ |
+| `phase3/05_취합_변경사유서.pdf` | ✅ / ❌ |
+| `phase4/01_품질검증_결과서.pdf` | ✅ / ❌ |
+| `phase4/02_최종_감사리포트.pdf` | ✅ / ❌ |
+
+> **오류 발생 시**: `npx md-to-pdf --help`로 옵션 확인 후 재실행.

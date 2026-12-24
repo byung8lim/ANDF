@@ -139,4 +139,35 @@ API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
 | D5 | `05_아키텍처_감사리포트.md` 생성 | ✅ / ❌ |
 | D6 | `06_취합_변경사유서.md` 생성 | ✅ / ❌ |
 
-전항목 ✅ 확인 후 `docs/agents/log.md`에 납품 문서 작성 완료를 기록합니다.
+전항목 ✅ 확인 후 아래 **PDF 변환**을 실행하고, `docs/agents/log.md`에 납품 문서 작성 완료를 기록합니다.
+
+---
+
+## PDF 변환 (필수 — 생략 불가)
+
+**MD 파일 작성 완료 후 반드시 아래 명령을 실행하여 PDF를 생성합니다.**
+사용자가 보는 납품물은 PDF입니다. MD 파일만 있는 상태는 미완료입니다.
+
+```powershell
+$out = "docs/산출물/phase2"
+
+npx md-to-pdf "$out/01_아키텍처_정의서.md"
+npx md-to-pdf "$out/03_ERD_스키마_정의서.md"
+npx md-to-pdf "$out/05_아키텍처_감사리포트.md"
+npx md-to-pdf "$out/06_취합_변경사유서.md"
+```
+
+변환 후 생성 확인:
+```powershell
+Get-ChildItem "docs/산출물/phase2" -Filter "*.pdf"
+```
+
+| 생성 PDF | 확인 |
+|---|---|
+| `01_아키텍처_정의서.pdf` | ✅ / ❌ |
+| `03_ERD_스키마_정의서.pdf` | ✅ / ❌ |
+| `05_아키텍처_감사리포트.pdf` | ✅ / ❌ |
+| `06_취합_변경사유서.pdf` | ✅ / ❌ |
+
+> **참고**: `02_인터페이스_정의서.csv`, `04_메뉴_기능_목록.csv`는 CSV로 PDF 변환 불필요.
+> **오류 발생 시**: `npx md-to-pdf --help`로 옵션 확인 후 재실행.
