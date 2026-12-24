@@ -1,0 +1,4 @@
+| Item | Decision | New evidence and verification |
+|---|---|---|
+| B1 | Accept | The normal approval path requires a file list and a passing check for every approved function. The skip path requires explicit user approval and evidence that skipping is allowed. The merged row preserves both routes. [Normal approval checks](./상세설계_AGENTS.md#L358), [Skip eligibility](./상세설계_AGENTS.md#L341), [Skip approval record](./상세설계_AGENTS.md#L368) |
+| B5 | Accept | Comparing each listed decision with its source and requiring zero missing entries makes the proposed coverage measurable against C8’s 100% requirement. Correct the supporting reference in the final edit. The current `구현_테스트_AGENTS.md:190` is a test example. The source requirements are in `AGENTS.md`. [Current line 190](./구현_테스트_AGENTS.md#L190), [C8 coverage requirement](./AGENTS.md#L271), [Source rule](./AGENTS.md#L292) |
