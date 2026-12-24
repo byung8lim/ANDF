@@ -50,14 +50,76 @@
 
 ---
 
-### 산출물 ② — 인터페이스 정의서 (XLSX)
+### 산출물 ② — 인터페이스 정의서
 
-출력 파일: `docs/산출물/phase2/02_인터페이스_정의서.xlsx`
+출력 파일: `docs/산출물/phase2/02_인터페이스_정의서.md`
 
-`docs/agents/phase2-아키텍처/api_contract.md`를 XLSX로 변환합니다.
+`docs/agents/phase2-아키텍처/api_contract.md`를 기반으로 API별 호출 규격서를 작성합니다.
 
+```markdown
+# 인터페이스 정의서
+
+## 1. 문서 정보
+- 버전: v1.0 / 작성일: [오늘 날짜] / 작성자: Claude (오케스트레이터)
+- 선행 산출물: `docs/agents/phase2-아키텍처/api_contract.md`
+
+## 2. API 목록
+
+| API-ID | Method | Path | 목적 |
+|---|---|---|---|
+| API-01 | GET | /api/... | ... |
+
+---
+
+## 3. API별 상세 규격
+
+### API-01 — [API명]
+
+#### 3.1 인터페이스 개요
+- **목적**: ...
+- **제공자**: ...
+- **소비자**: ...
+- **인증 방식**: Bearer Token / API Key / 없음
+
+#### 3.2 호출 형식
 ```
-API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
+Method: GET
+URL: /api/v1/...
+Content-Type: application/json
+Authorization: Bearer {token}
+```
+
+#### 3.3 요청 파라미터
+| 파라미터명 | 위치 | 타입 | 필수 | 설명 | 예시값 |
+|---|---|---|---|---|---|
+| id | path | string | ✅ | 리소스 ID | "abc123" |
+
+#### 3.4 응답 규격
+| 필드명 | 타입 | 설명 |
+|---|---|---|
+| code | string | 결과 코드 |
+| data | object | 응답 데이터 |
+
+정상 응답 예시:
+```json
+{
+  "code": "SUCCESS",
+  "data": { ... }
+}
+```
+
+#### 3.5 예외 케이스
+| HTTP 상태 | 에러코드 | 메시지 | 원인 |
+|---|---|---|---|
+| 400 | INVALID_PARAM | 파라미터 오류 | 필수 파라미터 누락 |
+| 401 | UNAUTHORIZED | 인증 실패 | 토큰 만료 |
+| 404 | NOT_FOUND | 리소스 없음 | ID 미존재 |
+
+#### 3.6 호출 예제
+```bash
+curl -X GET "https://api.example.com/api/v1/..." \
+  -H "Authorization: Bearer {token}"
+```
 ```
 
 ---
@@ -99,8 +161,8 @@ API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
 | # | 항목 | 충족 여부 |
 |---|---|---|
 | D1 | `01_아키텍처_정의서.md` (§6.1 필수항목 완비) | ✅ / ❌ |
-| D2 | `02_인터페이스_정의서.xlsx` 생성 | ✅ / ❌ |
-| D3 | `03_ERD_스키마_정의서.md` (§6.2 필수항목 완비) | ✅ / ❌ |
+| D2 | `02_인터페이스_정의서.md` (§6.2 API별 6개 항목 완비) | ✅ / ❌ |
+| D3 | `03_ERD_스키마_정의서.md` (§6.3 필수항목 완비) | ✅ / ❌ |
 | D4 | `04_메뉴_기능_목록.xlsx` 생성 | ✅ / ❌ |
 
 전항목 ✅ 확인 후 아래 **PDF 변환**을 실행하고, `docs/agents/log.md`에 납품 문서 작성 완료를 기록합니다.
@@ -111,13 +173,15 @@ API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
 
 ```powershell
 npx md-to-pdf "docs/산출물/phase2/01_아키텍처_정의서.md"
+npx md-to-pdf "docs/산출물/phase2/02_인터페이스_정의서.md"
 npx md-to-pdf "docs/산출물/phase2/03_ERD_스키마_정의서.md"
 ```
 
 | 생성 PDF | 확인 |
 |---|---|
 | `01_아키텍처_정의서.pdf` | ✅ / ❌ |
+| `02_인터페이스_정의서.pdf` | ✅ / ❌ |
 | `03_ERD_스키마_정의서.pdf` | ✅ / ❌ |
 
-> `02_인터페이스_정의서.xlsx`, `04_메뉴_기능_목록.xlsx`는 XLSX로 변환 불필요.
+> `04_메뉴_기능_목록.xlsx`는 XLSX로 PDF 변환 불필요.
 > 감사 리포트·변경사유서는 `docs/agents/phase2-아키텍처/`에 에이전트 협업 도구로 별도 작성 (형식 자유, PDF 불필요).
