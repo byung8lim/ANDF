@@ -28,25 +28,54 @@
 - 버전: v1.0 / 작성일: [오늘 날짜] / 작성자: Claude (오케스트레이터)
 - 선행 산출물: 취합본 `04_취합_<orchestrator>.md`, `docs/산출물/phase1/02_기능목표_정의서.pdf`
 
-## 2. 시스템 컴포넌트 다이어그램
-[ASCII 또는 Mermaid 다이어그램]
+## 2. 시스템아키텍처 구성도
 
-## 3. 컴포넌트별 책임 명세
+> draw.io로 작성 — 작성 가이드: `docs/산출물규격/phase2_아키텍처/아키텍처_규격.md` §6.1.1
+> 원본: `docs/design/diagrams/arch_system.drawio`
+
+![시스템아키텍처](../../../design/diagrams/arch_system.png)
+
+**구성도 설명**:
+[Active/DR 이중화 구조, 보안 존(DMZ/내부망) 구분, 주요 서버·클러스터·저장소 배치 설명]
+
+## 3. 소프트웨어아키텍처 구성도
+
+> draw.io로 작성 — 작성 가이드: `docs/산출물규격/phase2_아키텍처/아키텍처_규격.md` §6.1.2
+> 원본: `docs/design/diagrams/arch_software.drawio`
+
+![소프트웨어아키텍처](../../../design/diagrams/arch_software.png)
+
+**구성도 설명**:
+[레이어 구조, 주요 모듈 역할, 의존 방향 설명]
+
+## 4. 네트워크 구성도
+
+> draw.io로 작성 — 작성 가이드: `docs/산출물규격/phase2_아키텍처/아키텍처_규격.md` §6.1.3
+> 원본: `docs/design/diagrams/arch_network.drawio`
+
+![네트워크구성도](../../../design/diagrams/arch_network.png)
+
+**구성도 설명**:
+[존 구분, L2/L3 스위치 계층, 대역폭, 관리망 설명]
+
+## 5. 컴포넌트별 책임 명세
 | 컴포넌트 | 책임 | Non-responsibility |
 |---|---|---|
 
-## 4. Step-by-Step 데이터 흐름
+## 6. Step-by-Step 데이터 흐름
 [단계별 Inputs·Outputs·Storage Path·API·State Transitions]
 
-## 5. 비기능 요구사항
+## 7. 비기능 요구사항
 [성능·보안·운영 기준]
 
-## 6. 요구사항 추적 매트릭스
+## 8. 요구사항 추적 매트릭스
 | R-ID | G-ID | 아키텍처 컴포넌트 | 연결 근거 |
 |---|---|---|---|
 
-## 7. Out-of-Scope
+## 9. Out-of-Scope
 ```
+
+> **draw.io 구성도 작성 선행 조건**: 아키텍처 정의서 PDF 변환 전 3개 구성도(`.drawio` + `.png`)가 `docs/design/diagrams/`에 모두 존재해야 합니다.
 
 ---
 
