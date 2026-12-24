@@ -1,0 +1,12 @@
+| B-ID | Author Fix | Reviewer Decision (Accept/Object) | Objection Evidence |
+|---|---|---|---|
+| B1 | Record Phase 0 confirmation, define a Phase 4 review cycle, and recognize an approved Phase 2.5 skip. | Object | B1-c targets `AGENTS.md:103`, which already accepts the skip. `구현_테스트_AGENTS.md:37` still blocks Phase 3 when detailed-design files are missing. Update that entry check to accept the approved skip record. |
+| B2 | Standardize escalation at five rounds, require a dispute file, and separate solo review from drafting by 24 hours. | Object | B2-a must amend the three-round trigger in `상세설계_AGENTS.md:69`, which conflicts with `상세설계_AGENTS.md:71–82`. B2-b omits author and reviewer identities from the required record, and B2-c leaves the same agent in both roles without specifying when a separate reviewer is mandatory. `02_draft_author.md:15–17`, `AGENTS.md:157–163` |
+| B3 | Produce the Phase 4 PDF before final approval and exempt UI, API, or ERD deliverables when declared inapplicable. | Object | The proposal does not say where to record C9 after approval or how the preapproval PDF handles the pending decision. The general post-approval delivery rule also needs a Phase 4 exception. For architecture exemptions, require supporting evidence and reconcile the checklist that still requires all seven outputs. `02_draft_author.md:23–24`, `AGENTS.md:92`, `AGENTS.md:272`, `AGENTS.md:361`, `아키텍처_AGENTS.md:149` |
+| B4 | Require a trace from each R-ID through goals, processes, and modules to test IDs and results. | Object | An R-ID with two acceptance criteria can pass the proposed check with a test covering only one. Require a verification case or procedure, result, and evidence tied to the reviewed commit for every approved acceptance criterion. Block approval for any missing link. `02_draft_author.md:30–32`, `01_final_audit_codex.md:14` |
+| B5 | Revise or add checks for C1, C2, C3, C6, and C7. | Object | C1 already points to the pass-rate check. C3 introduces a no-restart requirement where the current criterion calls for the change to take effect on the next run without redeployment. C5’s check does not demonstrate reuse. C8’s linked reproducibility check does not cover unresolved mandatory findings or source coverage. Require direct evidence for each applicable criterion before approval and record C9 through explicit user approval. `02_draft_author.md:38–42`, `AGENTS.md:264–272`, `구현_테스트_AGENTS.md:174–183` |
+
+| Status | Items |
+|---|---|
+| RESOLVED | None |
+| STILL BLOCKING | B1, B2, B3, B4, B5 |

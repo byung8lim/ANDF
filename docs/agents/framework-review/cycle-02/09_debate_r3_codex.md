@@ -1,0 +1,4 @@
+| Finding | Round | Decision | New evidence | Resolution |
+|---|---:|---|---|---|
+| F-03 | 3 | Accept | `docs/agents/framework-review/cycle-02/08_rebuttal_r3_author.md:11` | Use the project-declared C1 pass threshold. Use 90% only when the project declares none. |
+| F-06 | 3 | Accept | `docs/agents/framework-review/cycle-02/08_rebuttal_r3_author.md:28`, `docs/agents/framework-review/cycle-02/08_rebuttal_r3_author.md:33` | Allow “not applicable” only when the language specification rules out the condition or required validation rules it out on every path to the function. The reviewer verifies each declaration using file and line references. |
