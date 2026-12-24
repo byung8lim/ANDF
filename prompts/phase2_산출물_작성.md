@@ -50,11 +50,11 @@
 
 ---
 
-### 산출물 ② — 인터페이스 정의서 (CSV)
+### 산출물 ② — 인터페이스 정의서 (XLSX)
 
-출력 파일: `docs/산출물/phase2/02_인터페이스_정의서.csv`
+출력 파일: `docs/산출물/phase2/02_인터페이스_정의서.xlsx`
 
-`docs/agents/phase2-아키텍처/api_contract.md`를 CSV로 변환합니다.
+`docs/agents/phase2-아키텍처/api_contract.md`를 XLSX로 변환합니다.
 
 ```
 API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
@@ -84,9 +84,9 @@ API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
 
 ---
 
-### 산출물 ④ — 메뉴 기능 목록 (CSV)
+### 산출물 ④ — 메뉴 기능 목록 (XLSX)
 
-출력 파일: `docs/산출물/phase2/04_메뉴_기능_목록.csv`
+출력 파일: `docs/산출물/phase2/04_메뉴_기능_목록.xlsx`
 
 ```
 화면ID,화면명,라우트,주요기능,사용API-ID,와이어프레임경로
@@ -99,9 +99,9 @@ API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
 | # | 항목 | 충족 여부 |
 |---|---|---|
 | D1 | `01_아키텍처_정의서.md` (§6.1 필수항목 완비) | ✅ / ❌ |
-| D2 | `02_인터페이스_정의서.csv` 생성 | ✅ / ❌ |
+| D2 | `02_인터페이스_정의서.xlsx` 생성 | ✅ / ❌ |
 | D3 | `03_ERD_스키마_정의서.md` (§6.2 필수항목 완비) | ✅ / ❌ |
-| D4 | `04_메뉴_기능_목록.csv` 생성 | ✅ / ❌ |
+| D4 | `04_메뉴_기능_목록.xlsx` 생성 | ✅ / ❌ |
 
 전항목 ✅ 확인 후 아래 **PDF 변환**을 실행하고, `docs/agents/log.md`에 납품 문서 작성 완료를 기록합니다.
 
@@ -119,5 +119,5 @@ npx md-to-pdf "docs/산출물/phase2/03_ERD_스키마_정의서.md"
 | `01_아키텍처_정의서.pdf` | ✅ / ❌ |
 | `03_ERD_스키마_정의서.pdf` | ✅ / ❌ |
 
-> `02_인터페이스_정의서.csv`, `04_메뉴_기능_목록.csv`는 CSV로 변환 불필요.
+> `02_인터페이스_정의서.xlsx`, `04_메뉴_기능_목록.xlsx`는 XLSX로 변환 불필요.
 > 감사 리포트·변경사유서는 `docs/agents/phase2-아키텍처/`에 에이전트 협업 도구로 별도 작성 (형식 자유, PDF 불필요).
