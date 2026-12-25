@@ -1,0 +1,45 @@
+# harness.manifest.yaml — ANDF SSOT (공통 원칙)
+# 모든 *_AGENTS.md 및 AGENTS.md가 이 파일을 준용한다.
+pipeline_version: "2.1"
+
+rounds:
+  max_per_gate: 3
+  stop_condition:
+    require_evidence_delta: true   # 신규 반례/재현 로그 없는 반론 → 해당 회차 기권
+    on_deadlock: escalate_user     # 3회 소진 후 불합의 → 쟁점 비교표로 사용자 판단 위임
+    timeout_hours: 24              # 무응답 24시간 초과 → 기권 처리
+
+roles:
+  orchestrator: claude             # 상태 전이·취합·라우팅만. 내용 판정 금지.
+  author: alternates               # 홀수 사이클=codex, 짝수=claude (§4/§5 준용)
+  reviewer: alternates             # 반대 배정
+  gatekeeper: deterministic        # 테스트 실행기·스키마 검증기 exit code만 판정
+
+verdict_schema:
+  required_fields:
+    - status           # READY | BLOCKED
+    - evidence_paths   # 파일경로:줄번호
+    - open_risks       # 잔여 리스크 목록
+  min_bytes: 200       # 200B 미만 판정 자동 거부·재요청
+
+gates:
+  phase4_entry:
+    # Phase 3 (상세설계) → Phase 4 (구현·테스트) 착수 조건
+    required_one_of:
+      - artifact: docs/산출물/phase3/01_소프트웨어설계서.pdf
+      - log: "Phase 3 생략 승인 기록 (docs/agents/log.md 항목)"
+    required_scripts:
+      - cmd: "python scripts/verify_traceability.py"
+        exit_code: 0
+        log_attach: true           # exit 0 로그를 완료 판단 보고에 첨부 의무
+
+  phase5_entry:
+    # Phase 4 (구현·테스트) → Phase 5 (품질 검증) 착수 조건
+    required_artifacts:
+      - docs/산출물/phase4/02_단위테스트_절차서.pdf
+      - docs/산출물/phase4/03_통합테스트_절차서.pdf
+
+ci:
+  workflow: .github/workflows/build-deliverables.yml
+  required_status_check: build-pdf   # GitHub branch protection에 등록 필요
+  on_fail: block_merge               # PDF 생성 실패 시 PR 머지 차단

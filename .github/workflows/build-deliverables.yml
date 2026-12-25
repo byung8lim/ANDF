@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - 'docs/산출물/**/*.md'
+      - 'scripts/build_docs.sh'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -30,7 +32,7 @@ jobs:
             texlive-fonts-recommended \
             texlive-lang-cjk \
             fonts-noto-cjk \
-            wkhtmltopdf
+            fonts-noto-cjk-extra
 
       - name: Build PDFs (changed .md only on push, all on PR)
         run: |

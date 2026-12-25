@@ -5,7 +5,7 @@
 #
 # CHANGED_ONLY=1 이면 git diff --name-only 로 변경된 .md 파일만 변환.
 
-set -euo pipefail
+set -uo pipefail
 
 CHANGED_ONLY="${1:-}"
 DELIVERABLE_DIR="docs/산출물"
@@ -31,6 +31,8 @@ FAIL=0
 
 for md in "${TARGETS[@]}"; do
     [[ -f "$md" ]] || continue
+    # README.md는 CI 안내 파일 — PDF 변환 제외
+    [[ "$(basename "$md")" == "README.md" ]] && continue
     pdf="${md%.md}.pdf"
     echo -n "Converting $md → $pdf ... "
 
@@ -44,23 +46,11 @@ for md in "${TARGETS[@]}"; do
         -o "$pdf" 2>>"$LOG_FILE"; then
         echo "OK"
         echo "OK: $pdf" >> "$LOG_FILE"
-        ((PASS++))
+        PASS=$((PASS+1))
     else
-        echo "FAIL (xelatex) — trying wkhtmltopdf fallback"
-        # fallback: pandoc → html → wkhtmltopdf
-        html="${md%.md}.html"
-        if pandoc "$md" -o "$html" 2>>"$LOG_FILE" && \
-           wkhtmltopdf --encoding utf-8 "$html" "$pdf" 2>>"$LOG_FILE"; then
-            rm -f "$html"
-            echo "OK (fallback)"
-            echo "OK-fallback: $pdf" >> "$LOG_FILE"
-            ((PASS++))
-        else
-            rm -f "$html"
-            echo "FAIL"
-            echo "FAIL: $md" >> "$LOG_FILE"
-            ((FAIL++))
-        fi
+        echo "FAIL"
+        echo "FAIL: $md" >> "$LOG_FILE"
+        FAIL=$((FAIL+1))
     fi
 done
 
