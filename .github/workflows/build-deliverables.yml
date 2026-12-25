@@ -1,0 +1,62 @@
+name: Build Deliverable PDFs
+
+on:
+  push:
+    paths:
+      - 'docs/산출물/**/*.md'
+      - 'scripts/build_docs.sh'
+  pull_request:
+    paths:
+      - 'docs/산출물/**/*.md'
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install pandoc + TeX (CJK)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            pandoc \
+            texlive-xetex \
+            texlive-fonts-recommended \
+            texlive-lang-cjk \
+            fonts-noto-cjk \
+            wkhtmltopdf
+
+      - name: Build PDFs (changed .md only on push, all on PR)
+        run: |
+          chmod +x scripts/build_docs.sh
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            bash scripts/build_docs.sh --changed-only
+          else
+            bash scripts/build_docs.sh
+          fi
+
+      - name: Commit generated PDFs
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/산출물/**/*.pdf docs/산출물/.build.log 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No PDF changes to commit."
+          else
+            git commit -m "ci: regenerate deliverable PDFs [skip ci]"
+            git push
+          fi
+
+      - name: Upload PDF artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deliverable-pdfs
+          path: docs/산출물/**/*.pdf
+          if-no-files-found: ignore
