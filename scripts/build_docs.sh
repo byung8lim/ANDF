@@ -46,21 +46,9 @@ for md in "${TARGETS[@]}"; do
         echo "OK: $pdf" >> "$LOG_FILE"
         PASS=$((PASS+1))
     else
-        echo "FAIL (xelatex) — trying wkhtmltopdf fallback"
-        # fallback: pandoc → html → wkhtmltopdf
-        html="${md%.md}.html"
-        if pandoc "$md" -o "$html" 2>>"$LOG_FILE" && \
-           wkhtmltopdf --encoding utf-8 "$html" "$pdf" 2>>"$LOG_FILE"; then
-            rm -f "$html"
-            echo "OK (fallback)"
-            echo "OK-fallback: $pdf" >> "$LOG_FILE"
-            PASS=$((PASS+1))
-        else
-            rm -f "$html"
-            echo "FAIL"
-            echo "FAIL: $md" >> "$LOG_FILE"
-            FAIL=$((FAIL+1))
-        fi
+        echo "FAIL"
+        echo "FAIL: $md" >> "$LOG_FILE"
+        FAIL=$((FAIL+1))
     fi
 done
 
