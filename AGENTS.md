@@ -111,6 +111,7 @@
 | Phase 3 착수 | `docs/산출물/phase2/01_아키텍처_정의서.pdf` |
 | Phase 4 착수 | `docs/산출물/phase3/01_소프트웨어설계서.pdf` **또는** Phase 3 생략 승인 기록 (생략 시 대체 가능) + **`python scripts/verify_traceability.py` exit 0 로그 첨부** (harness.manifest.yaml `gates.phase4_entry` 준용) |
 | Phase 5 착수 | `docs/산출물/phase4/02_단위테스트_절차서.pdf`, `03_통합테스트_절차서.pdf` |
+| **공통 (전 Phase Gate)** | `docs/산출물/phaseN/`에 `*감사리포트*`·`*변경사유서*`·`*취합*` 패턴 파일 없음 — `ls docs/산출물/phaseN/` 결과 첨부. **존재 시 착수 불가.** (harness.manifest.yaml `gates.common_deliverable_check` 준용) |
 
 완료 판단 보고는 Gate 승인 전 검증 문서이며, 승인 기록은 사용자 승인 후 확정하는 문서다. 두 문서는 별개이며 순서가 있다.
 
@@ -263,13 +264,7 @@ Gate 승인 보고에 아래 표 필수. **표 없으면 Gate 반려.**
 
 ## 8. 근거 및 출처 명시 규칙 (Citation Rules)
 
-- **모든 기술적 제안, 수치 변경, 알고리즘 채택에는 1개 이상의 공식 출처가 명시되어야 합니다.** 출처가 없는 제안은 `[출처 미확인]`으로 간주하여 채택하지 않습니다.
-- **인정 출처 우선순위**:
-  1. 공식 기술 문서 (해당 프레임워크·라이브러리 공식 문서)
-  2. Peer-reviewed 논문 및 국제 표준
-  3. 프로젝트 저장소 내 실측 데이터 및 코드 (`src/eval/matrix.py:45-80`)
-  4. 검증된 Open Source 라이브러리 공식 레포지토리
-- **표기 형식**: `[문서명](URL) - 확인일: YYYY-MM-DD` 또는 `파일경로:줄번호`
+세부 규칙: **harness.manifest.yaml `citation_rules`** 준용. 출처 없는 제안은 `[출처 미확인]`으로 간주하여 채택하지 않습니다.
 
 ---
 
@@ -337,11 +332,4 @@ docs/design/           # UI 와이어프레임 PNG (wf_NN_*.png)
 | 코드 구현 | `codex exec --sandbox workspace-write` | 쓰기 허용 세션 |
 | 이전 컨텍스트 이어서 | `codex exec resume --last "..."` | 이전 대화 계속 |
 
----
-
-## 용어 및 참조 문서 (Glossary & References)
-
-| 용어 | 정의 및 기술적 설명 | 공식 참조 / 출처 |
-|---|---|---|
-| **AGENTS.md** | Multi-agent 협업 규칙 및 개발 컨텍스트 정의 표준 문서 | [agents.md Standard](https://agents.md/) |
-| **Confident Learning** | Label Noise를 탐지하고 정화하기 위한 통계적 확률 기법 | [Cleanlab Paper (Journal of AI Research)](https://arxiv.org/abs/1911.00068) |
+용어·참조: **harness.manifest.yaml `glossary`** 준용.
