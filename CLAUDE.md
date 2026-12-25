@@ -1,4 +1,4 @@
-@AGENTS.md
+﻿@AGENTS.md
 
 단계별 가이드: 개념설계_AGENTS.md, 아키텍처_AGENTS.md, 상세설계_AGENTS.md, 구현_테스트_AGENTS.md
 
