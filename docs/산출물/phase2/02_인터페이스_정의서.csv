@@ -1,0 +1,12 @@
+API-ID,Method,Path,RequestFields,ResponseFields,ErrorCodes,Auth
+API-010,GET,/api/pipeline/status,-,"{stage:string,status:string,progress:int,updated_at:datetime}","401,500",JWT Bearer
+API-011,GET,/api/release/summary,-,"{latest_accuracy:float,class_count:int,released_at:datetime}","401,500",JWT Bearer
+API-020,POST,/api/pipeline/run,"{snapshot_id:string:required}","{run_id:string,started_at:datetime}","400,401,409,500",JWT Bearer
+API-021,GET,/api/pipeline/run/{run_id},-,"{run_id:string,stages:[{name:string,status:string,started_at:datetime,ended_at:datetime}]}","401,404,500",JWT Bearer
+API-030,GET,/api/interference/matrix,-,"{classes:[string],matrix:[[float]],updated_at:datetime}","401,500",JWT Bearer
+API-031,GET,/api/interference/class/{class_id},"{class_id:string:path}","{class_id:string,affects:[{class_id:string,error_rate:float}],affected_by:[{class_id:string,error_rate:float}],sample_images:[{url:string,true_label:string,pred_label:string}]}","401,404,500",JWT Bearer
+API-040,GET,/api/config,-,"{accuracy_threshold:float,min_images:int,min_classes:int}","401,500",JWT Bearer
+API-041,PATCH,/api/config,"{accuracy_threshold:float:optional,min_images:int:optional,min_classes:int:optional}","{updated:bool,applied_at:datetime}","400,401,500",JWT Bearer
+API-050,GET,/api/release/bleed-classes,-,"{bleed_classes:[{class_id:string,name:string,error_rate_sum:float,reason:string}]}","401,500",JWT Bearer
+API-051,POST,/api/release/approve,"{exclude_class_ids:[string]:optional}","{release_id:string,included_classes:[string],tflite_path:string,approved_at:datetime}","400,401,409,500",JWT Bearer
+API-060,POST,/api/auth/token,"{username:string:required,password:string:required}","{access_token:string,token_type:string,expires_in:int}","400,401,500",없음
