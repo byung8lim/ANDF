@@ -39,6 +39,26 @@ gates:
       - docs/산출물/phase4/02_단위테스트_절차서.pdf
       - docs/산출물/phase4/03_통합테스트_절차서.pdf
 
+gates:
+  common_deliverable_check:
+    # 모든 Phase Gate 공통 — 감사리포트·변경사유서의 docs/산출물/ 혼입 차단
+    forbidden_in: "docs/산출물/"
+    patterns:
+      - "*감사리포트*"
+      - "*변경사유서*"
+      - "*취합*"
+    on_violation: block_gate          # 존재 시 Gate 승인 자동 반려
+
+citation_rules:
+  required_per_proposal: 1
+  accepted_sources: [official_docs, peer_reviewed, project_data, oss_repo]
+  format: "[문서명](URL) - 확인일: YYYY-MM-DD"
+  unverified_tag: "[출처 미확인]"
+
+glossary:
+  AGENTS_md: "Multi-agent 협업 규칙 및 개발 컨텍스트 정의 표준 문서 (agents.md Standard)"
+  confident_learning: "Label Noise 탐지·정화 통계적 확률 기법 (arxiv:1911.00068)"
+
 ci:
   workflow: .github/workflows/build-deliverables.yml
   required_status_check: build-pdf   # GitHub branch protection에 등록 필요

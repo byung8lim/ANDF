@@ -174,6 +174,24 @@ C3·C5·C6는 프로젝트 특성에 따라 N/A 처리 가능합니다.
 
 ---
 
+## 로컬 한글 PDF 빌드
+
+CI(GitHub Actions)는 `Noto Serif CJK KR` 폰트를 자동 설치합니다.
+로컬(Windows/Mac)에서 한글이 깨질 경우:
+
+1. pandoc 설치: https://pandoc.org/installing.html
+2. xelatex 설치: MiKTeX(Windows) 또는 TeX Live
+3. 한글 폰트 설치 후 환경변수 설정:
+   ```bash
+   export ANDF_CJK_FONT="맑은 고딕"      # Windows
+   # export ANDF_CJK_FONT="Apple SD Gothic Neo"  # macOS
+   ```
+4. `bash scripts/build_docs.sh` 실행
+
+사용 가능한 폰트명 확인: `fc-list | grep -i korean` (Linux/Mac) 또는 Windows 폰트 설정
+
+---
+
 ## 참고 링크
 
 - [AGENTS.md 표준](https://agents.md/) — 멀티 에이전트 협업 규칙 문서 표준

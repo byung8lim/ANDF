@@ -29,6 +29,10 @@ fi
 PASS=0
 FAIL=0
 
+# 로컬 override: export ANDF_CJK_FONT="맑은 고딕"
+# CI: 미설정 → Noto Serif CJK KR (apt에서 설치됨)
+CJK_FONT="${ANDF_CJK_FONT:-Noto Serif CJK KR}"
+
 for md in "${TARGETS[@]}"; do
     [[ -f "$md" ]] || continue
     # README.md는 CI 안내 파일 — PDF 변환 제외
@@ -39,8 +43,8 @@ for md in "${TARGETS[@]}"; do
     if pandoc "$md" \
         --pdf-engine=xelatex \
         -V geometry:margin=2cm \
-        -V mainfont="Noto Serif CJK KR" \
-        -V CJKmainfont="Noto Serif CJK KR" \
+        -V mainfont="$CJK_FONT" \
+        -V CJKmainfont="$CJK_FONT" \
         -V fontsize=11pt \
         --toc \
         -o "$pdf" 2>>"$LOG_FILE"; then
