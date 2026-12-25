@@ -31,6 +31,8 @@ FAIL=0
 
 for md in "${TARGETS[@]}"; do
     [[ -f "$md" ]] || continue
+    # README.md는 CI 안내 파일 — PDF 변환 제외
+    [[ "$(basename "$md")" == "README.md" ]] && continue
     pdf="${md%.md}.pdf"
     echo -n "Converting $md → $pdf ... "
 
