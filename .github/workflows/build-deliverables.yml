@@ -34,6 +34,9 @@ jobs:
             fonts-noto-cjk \
             fonts-noto-cjk-extra
 
+      - name: Verify traceability (R → AC → G chain)
+        run: python scripts/verify_traceability.py
+
       - name: Build PDFs (changed .md only on push, all on PR)
         run: |
           chmod +x scripts/build_docs.sh

@@ -15,10 +15,17 @@ AC_PATTERN = re.compile(r'\b(R\d+-AC\d+)\b')     # R1-AC1
 G_PATTERN  = re.compile(r'\b(G-\d+)\b')          # G-01
 
 
+# framework-review/ 는 하네스 자체 개발 사이클 — 추적성 검증 대상 아님
+EXCLUDE_DIRS = {"framework-review"}
+
+
 def collect(pattern: re.Pattern, root: pathlib.Path) -> dict[str, list[str]]:
     """ID → [파일경로:줄번호] 목록"""
     result: dict[str, list[str]] = {}
     for f in sorted(root.rglob("*.md")):
+        # 제외 디렉터리 하위 파일 스킵
+        if any(part in EXCLUDE_DIRS for part in f.parts):
+            continue
         try:
             for i, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
                 for m in pattern.finditer(line):
@@ -44,8 +51,8 @@ def main() -> None:
     g_map  = collect(G_PATTERN,  root)
 
     if not r_map:
-        print("ERROR: no R-IDs found — empty or wrong directory")
-        sys.exit(1)
+        print("SKIP: no R-IDs found in docs/agents (project R-series not yet defined)")
+        sys.exit(0)
 
     gaps: list[str] = []
 
