@@ -15,6 +15,23 @@
 - 사용자의 직접적인 채팅 지시는 본 문서의 내용보다 항상 우선합니다.
 - 결과보고는 항상 50줄이내로, 전문용어 사용 금지, 50줄 이상이면 보고내용 이어짐을 표시한다.
 
+### ANDF 집행 한계 및 에이전트 금지 행위 (Must)
+
+**ANDF 목표**: 에이전트의 실수 누락을 구조적으로 줄이는 것. 악의적 우회 완전 차단은 불가능하다.
+**집행 보증 순위**: CI pipeline > 사용자 발화 > Reviewer 에이전트
+
+**에이전트가 절대 혼자 할 수 없는 것 (위반 시 Reviewer 즉시 반려):**
+
+| 금지 행위 | 유일한 유효 경로 |
+|---|---|
+| Gate 통과 선언 | 사용자 발화 + `python scripts/gate_check.py --phase N` exit 0 |
+| 최종 승인(C9) | 사용자 발화만 |
+| Phase 착수 선언 | gate_check.py exit 0 없으면 착수 불가 |
+| "착수로 Gate 갈음" 발화 | 절대 금지 — Reviewer가 발견 시 해당 사이클 반려 |
+
+**에이전트 단독 수정 금지 파일** (PR + 사용자 승인 필요):
+- `harness.manifest.yaml`, `scripts/gate_check.py`, `.github/workflows/build-deliverables.yml`
+
 ### 산출물 vs 에이전트 간 교환 자료 원칙 (Must)
 
 | 구분 | 목적 | 언어·형식 | 분량 |

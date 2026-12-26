@@ -95,6 +95,52 @@ glossary:
   confident_learning: "Label Noise 탐지·정화 통계적 확률 기법 (arxiv:1911.00068)"
   gate_skip: "Phase 생략 승인 — log.md에 '# GATE-SKIP phaseN approved by: user YYYY-MM-DD' 형식 기록"
 
+# =============================================================================
+# ENFORCEMENT — Gate 집행 규칙
+# ANDF 한계: 에이전트의 악의적 우회는 막을 수 없음.
+# ANDF 목표: 에이전트의 실수 누락을 구조적으로 줄이는 것.
+# 집행 보증 순위: CI pipeline > 사용자 발화 > Reviewer 에이전트
+# =============================================================================
+enforcement:
+  gate_approval:
+    valid_sources:
+      - user_utterance         # 사용자 발화만 Gate 통과 선언 가능
+    invalid_patterns:          # 에이전트가 사용하면 Reviewer가 즉시 반려
+      - "Gate.*통과"
+      - "착수로.*갈음"
+      - "사실상.*완료"
+      - "Gate.*승인"
+  protected_files:             # 에이전트 단독 수정 금지 — PR + 사용자 승인 필요
+    - harness.manifest.yaml
+    - scripts/gate_check.py
+    - .github/workflows/build-deliverables.yml
+
+# =============================================================================
+# FRAMEWORK REQUIREMENTS (F-시리즈) — ANDF 자체 요구사항
+# =============================================================================
+framework_requirements:
+  F1:
+    desc: "Gate 통과는 사용자 발화 + gate_check.py exit 0만 유효"
+    done_when: "gate_check.py 존재 + CI 연결 + AGENTS.md에 에이전트 선언 불가 명시"
+  F2:
+    desc: "납품 문서와 협업 도구는 디렉터리 수준 물리적 분리"
+    done_when: "common_deliverable_check CI 차단 작동, 오염 파일 0건"
+  F3:
+    desc: "모든 사이클 문서는 F-ID 또는 프로젝트 R-ID와 매핑"
+    done_when: "verify_traceability.py가 F-ID 인식 + 검증"
+  F4:
+    desc: "ANDF 적용 테스트베드(healthpiard) 작동"
+    done_when: "healthpiard Phase 0~2 Gate가 gate_check.py로 집행됨"
+  F5:
+    desc: "framework-review 사이클이 F-시리즈와 매핑됨"
+    done_when: "ANDF_SELF_R.md에 사이클↔F-ID 매핑 완비"
+  F6:
+    desc: "에이전트 Gate 통과 선언 → CI가 invalid_patterns 감지 시 경고"
+    done_when: "gate_check.py가 invalid_patterns 패턴 스캔 구현"
+  F7:
+    desc: "Gate 미통과 상태에서 다음 Phase 작업 시작 → gate_check.py exit 1"
+    done_when: "gate_check.py --phase N이 선행 Gate 미통과 시 착수 불가 반환"
+
 ci:
   workflow: .github/workflows/build-deliverables.yml
   required_status_check: build-pdf
