@@ -38,7 +38,17 @@ jobs:
         run: python scripts/check_deliverable_pollution.py
 
       - name: Verify traceability (R → AC → G chain)
-        run: python scripts/verify_traceability.py --phase 4
+        run: python scripts/verify_traceability.py
+
+      - name: Gate check (Phase 4 착수 조건 — 선행 산출물 + 금지 파일)
+        if: >
+          contains(github.event.head_commit.message, 'phase4') ||
+          contains(github.event.head_commit.message, 'phase5') ||
+          contains(github.event.pull_request.title, 'phase4') ||
+          contains(github.event.pull_request.title, 'phase5')
+        run: |
+          pip install pyyaml -q
+          python scripts/gate_check.py --phase 4
 
       - name: Build PDFs (changed .md only on push, all on PR)
         run: |

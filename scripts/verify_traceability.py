@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """
 Traceability verifier: R-ID → AC-ID → G-ID chain
-Exit 0: fully linked. Exit 1: gaps or empty input.
-Usage: python scripts/verify_traceability.py [--agents-dir docs/agents]
+Exit 0: OK or WARN. Exit 1: gaps found or phase>=3 with no R-IDs.
+Usage: python scripts/verify_traceability.py [--agents-dir docs/agents] [--phase N]
+  --phase N : current pipeline phase (default 0).
+              Phase < 3 : missing R-IDs → WARN, exit 0
+              Phase >= 3: missing R-IDs → ERROR, exit 1
+              Phase < 3 : AC→G linkage check skipped (G-IDs appear from Phase 2 RTM)
 """
 import sys
 import re
@@ -23,7 +27,6 @@ def collect(pattern: re.Pattern, root: pathlib.Path) -> dict[str, list[str]]:
     """ID → [파일경로:줄번호] 목록"""
     result: dict[str, list[str]] = {}
     for f in sorted(root.rglob("*.md")):
-        # 제외 디렉터리 하위 파일 스킵
         if any(part in EXCLUDE_DIRS for part in f.parts):
             continue
         try:
@@ -39,6 +42,8 @@ def collect(pattern: re.Pattern, root: pathlib.Path) -> dict[str, list[str]]:
 def main() -> None:
     ap = argparse.ArgumentParser(description="ANDF traceability verifier")
     ap.add_argument("--agents-dir", default="docs/agents")
+    ap.add_argument("--phase", type=int, default=0,
+                    help="Current pipeline phase. Phase>=3 treats missing R-IDs as ERROR.")
     args = ap.parse_args()
 
     root = pathlib.Path(args.agents_dir)
@@ -51,7 +56,11 @@ def main() -> None:
     g_map  = collect(G_PATTERN,  root)
 
     if not r_map:
-        print("SKIP: no R-IDs found in docs/agents (project R-series not yet defined)")
+        if args.phase >= 3:
+            print(f"ERROR: no R-IDs found in {root} "
+                  f"(required for Phase {args.phase} — define R-series before Phase 3)")
+            sys.exit(1)
+        print(f"WARN: no R-IDs found in {root} (OK for Phase {args.phase} < 3)")
         sys.exit(0)
 
     gaps: list[str] = []
@@ -62,23 +71,28 @@ def main() -> None:
         if not matched:
             gaps.append(f"MISSING AC-ID for {r_id}  (defined at {r_map[r_id][0]})")
 
-    # AC → G 연결 검증 (각 AC가 최소 1개 G-ID 행에 함께 등장해야 함)
-    for ac_id in sorted(ac_map):
-        r_prefix = ac_id.split("-AC")[0]
-        # 같은 파일:줄에 G-ID가 존재하는지 확인
-        linked = False
-        for f in sorted(root.rglob("*.md")):
-            try:
-                for line in f.read_text(errors="ignore").splitlines():
-                    if ac_id in line and G_PATTERN.search(line):
-                        linked = True
-                        break
-            except OSError:
-                continue
-            if linked:
-                break
-        if not linked:
-            gaps.append(f"AC-ID {ac_id} not linked to any G-ID row")
+    # AC → G 연결 검증 (Phase >= 3만 적용; Phase < 3은 G-ID 아직 미정의)
+    if args.phase >= 3:
+        for ac_id in sorted(ac_map):
+            linked = False
+            for f in sorted(root.rglob("*.md")):
+                if any(part in EXCLUDE_DIRS for part in f.parts):
+                    continue
+                try:
+                    for line in f.read_text(errors="ignore").splitlines():
+                        if ac_id in line and G_PATTERN.search(line):
+                            linked = True
+                            break
+                except OSError:
+                    continue
+                if linked:
+                    break
+            if not linked:
+                gaps.append(f"AC-ID {ac_id} not linked to any G-ID row")
+    else:
+        if ac_map:
+            print(f"INFO: AC→G linkage check skipped (Phase {args.phase} < 3; "
+                  f"{len(ac_map)} AC-IDs found)")
 
     if gaps:
         print("TRACEABILITY GAPS FOUND:")
@@ -86,9 +100,9 @@ def main() -> None:
             print(f"  {g}")
         sys.exit(1)
 
+    g_check = f", {len(g_map)} G-IDs linked" if args.phase >= 3 else " (G-ID check deferred)"
     print(
-        f"OK: {len(r_map)} R-IDs, {len(ac_map)} AC-IDs, {len(g_map)} G-IDs — "
-        "all linked"
+        f"OK: {len(r_map)} R-IDs, {len(ac_map)} AC-IDs{g_check}"
     )
 
 

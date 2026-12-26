@@ -98,6 +98,9 @@
   - 사이클: 현황분석.md 작성 → 최종목표 달성경로 검증 (R-시리즈 완료 시 최종목표 달성 여부 확인; 미연결 R/목표 공백 발견 시 보완 후 확인 요청) → 사용자 확인 → log.md 기록. **확인 기록 없으면 Phase 1 착수 불가.**
   - 사용자 확인 직후 `docs/산출물/phase0/` 납품 문서 작성 의무 (02·03 PDF 포함).
 - **Gate 통과 (Phase 1 이후)**: 사용자 승인 없이 다음 Phase 진입 절대 금지.
+  - **Gate 집행**: `python scripts/gate_check.py --phase N` exit 0 + **사용자 명시 발화**만 Gate 통과로 인정.
+  - **오케스트레이터 Gate 통과 선언 절대 금지** — "착수로 갈음", "사실상 통과" 등 에이전트 단독 선언 무효.
+  - gate_check.py·harness.manifest.yaml은 `.github/CODEOWNERS` 보호 대상 — 에이전트 직접 수정 금지.
 - **납품 문서**: Gate 승인 직후 `docs/산출물/phaseN/` 작성 (`prompts/phaseN_산출물_작성.md` 준용). Phase 5 Gate 3 통과는 전 Phase 납품 문서 완비 조건. 예외: Phase 3 생략 → log.md 기록으로 대체; 아키텍처_AGENTS.md §1.1 N/A 선언 항목 면제.
 
 ### Phase 착수 필수 선행 산출물 (Must)
@@ -179,6 +182,7 @@ Gate 승인 보고에 아래 표 필수. **표 없으면 Gate 반려.**
 2. 비기능 요구사항 (성능·보안·운영·확장성)
 3. 주요 처리 흐름 목표 (예: 입력 → 처리 → 저장 → 출력 → 배포의 단계별 목표)
 4. Out of Scope (본 개편 범위 제외 항목)
+5. **AC-ID 매핑** — 각 R-ID에 대응하는 AC-ID 열 필수 (`R1-AC1`, `R1-AC2` …). R-ID 1개당 최소 1개 AC-ID. 오케스트레이터가 취합본에서 발급. (harness.manifest.yaml `traceability.ac_id_naming` 준용)
 
 ### 4.2 Phase 2 (아키텍처 문서) 필수 포함 항목
 1. System Component Diagram & Responsibilities

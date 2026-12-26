@@ -1,6 +1,9 @@
 # harness.manifest.yaml — ANDF SSOT (공통 원칙)
 # 모든 *_AGENTS.md 및 AGENTS.md가 이 파일을 준용한다.
-pipeline_version: "2.1"
+#
+# PROTECTED FILE: .github/CODEOWNERS 보호 대상
+# scripts/gate_check.py와 이 파일은 에이전트 직접 수정 금지 — PR + 사용자 승인 필요.
+pipeline_version: "2.2"
 
 rounds:
   max_per_gate: 3
@@ -22,32 +25,64 @@ verdict_schema:
     - open_risks       # 잔여 리스크 목록
   min_bytes: 200       # 200B 미만 판정 자동 거부·재요청
 
+# =============================================================================
+# GATE DEFINITIONS
+# 집행: python scripts/gate_check.py --phase N
+# Gate 통과 선언 권한: gate_check.py exit 0 + 사용자 명시 발화
+# 오케스트레이터 단독 선언 절대 금지
+# =============================================================================
 gates:
+  # Phase 1 (기능목표) 착수 조건
+  phase1_entry:
+    required_artifacts:
+      - docs/산출물/phase0/02_요구사항_정의서.pdf
+      - docs/산출물/phase0/03_GAP_분석_결과서.pdf
+
+  # Phase 2 (아키텍처) 착수 조건
+  phase2_entry:
+    required_artifacts:
+      - docs/산출물/phase1/02_기능목표_정의서.pdf
+
+  # Phase 3 (상세설계) 착수 조건
+  phase3_entry:
+    required_artifacts:
+      - docs/산출물/phase2/01_아키텍처_정의서.pdf
+
+  # Phase 4 (구현·테스트) 착수 조건
   phase4_entry:
-    # Phase 3 (상세설계) → Phase 4 (구현·테스트) 착수 조건
     required_one_of:
       - artifact: docs/산출물/phase3/01_소프트웨어설계서.pdf
-      - log: "Phase 3 생략 승인 기록 (docs/agents/log.md 항목)"
+      - log: "# GATE-SKIP phase3 approved"   # log.md 고정 패턴
     required_scripts:
-      - cmd: "python scripts/verify_traceability.py"
+      - cmd: "python scripts/verify_traceability.py --phase 4"
         exit_code: 0
-        log_attach: true           # exit 0 로그를 완료 판단 보고에 첨부 의무
+        log_attach: true
 
+  # Phase 5 (품질 검증) 착수 조건
   phase5_entry:
-    # Phase 4 (구현·테스트) → Phase 5 (품질 검증) 착수 조건
     required_artifacts:
       - docs/산출물/phase4/02_단위테스트_절차서.pdf
       - docs/산출물/phase4/03_통합테스트_절차서.pdf
 
-gates:
-  common_deliverable_check:
-    # 모든 Phase Gate 공통 — 감사리포트·변경사유서의 docs/산출물/ 혼입 차단
-    forbidden_in: "docs/산출물/"
-    patterns:
+  # 모든 Phase Gate 공통 — 오염 파일 차단
+  common:
+    forbidden_patterns:
       - "*감사리포트*"
       - "*변경사유서*"
       - "*취합*"
-    on_violation: block_gate          # 존재 시 Gate 승인 자동 반려
+    violation_action: block_gate
+
+traceability:
+  phase_strictness:
+    "0": warn
+    "1": warn
+    "2": warn
+    "3": error   # R-ID 없으면 exit 1
+    "4": error
+    "5": error
+  ac_id_required_from_phase: 1
+  ac_id_naming: "RN-ACN"
+  ac_to_g_check_from_phase: 3
 
 citation_rules:
   required_per_proposal: 1
@@ -58,8 +93,9 @@ citation_rules:
 glossary:
   AGENTS_md: "Multi-agent 협업 규칙 및 개발 컨텍스트 정의 표준 문서 (agents.md Standard)"
   confident_learning: "Label Noise 탐지·정화 통계적 확률 기법 (arxiv:1911.00068)"
+  gate_skip: "Phase 생략 승인 — log.md에 '# GATE-SKIP phaseN approved by: user YYYY-MM-DD' 형식 기록"
 
 ci:
   workflow: .github/workflows/build-deliverables.yml
-  required_status_check: build-pdf   # GitHub branch protection에 등록 필요
-  on_fail: block_merge               # PDF 생성 실패 시 PR 머지 차단
+  required_status_check: build-pdf
+  on_fail: block_merge
