@@ -54,6 +54,12 @@ REQUIRED_SECTIONS: dict[int, list[tuple[str, re.Pattern]]] = {
     3: [
         ("설계 명세", re.compile(r'(설계|design|명세|spec)', re.I)),
         ("R-ID/AC-ID", re.compile(r'R\d+-AC\d+')),
+        # 프로그램설계서 §2.5 필수 섹션 (#58)
+        ("프로그램 개요", re.compile(r'(프로그램.{0,4}개요|program.{0,4}overview|역할.{0,4}한\s*줄|실행.{0,4}환경)', re.I)),
+        ("부트스트랩 시퀀스", re.compile(r'(부트스트랩|bootstrap|초기화.{0,4}순서|sequenceDiagram)', re.I)),
+        ("처리 시퀀스", re.compile(r'(정상.{0,4}흐름|예외.{0,4}흐름|sequenceDiagram|처리.{0,4}시퀀스)', re.I)),
+        ("테스트 케이스", re.compile(r'(TC-|테스트.{0,4}케이스|test.{0,4}case)', re.I)),
+        ("디플로이 설계", re.compile(r'(디플로이|deploy|환경변수|헬스체크|health.{0,4}check)', re.I)),
     ],
     4: [
         ("테스트 케이스", re.compile(r'(테스트|test)', re.I)),
