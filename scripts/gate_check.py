@@ -80,6 +80,11 @@ def main() -> None:
     ap.add_argument("--deliverables-dir", default="docs/산출물")
     args = ap.parse_args()
 
+    # M1: 범위 밖 Phase 오류 처리
+    if args.phase < 1 or args.phase > 5:
+        print(f"ERROR: --phase {args.phase} 범위 밖 (1~5만 유효)")
+        sys.exit(1)
+
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -101,10 +106,10 @@ def main() -> None:
         for m in missing:
             errors.append(f"MISSING ARTIFACT: {m}")
 
-    # 2. Phase 4+ traceability 검증
+    # 2. Phase 4+ traceability 검증 (M3: --phase 명시 전달)
     if args.phase >= 4:
         result = subprocess.run(
-            [sys.executable, "scripts/verify_traceability.py"],
+            [sys.executable, "scripts/verify_traceability.py", "--phase", str(args.phase)],
             capture_output=True, text=True
         )
         if result.returncode != 0:

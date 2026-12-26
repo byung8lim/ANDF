@@ -143,5 +143,7 @@ framework_requirements:
 
 ci:
   workflow: .github/workflows/build-deliverables.yml
-  required_status_check: build-pdf
+  required_status_checks:
+    - gate-checks   # Gate 집행 (Phase 4/5 차단)
+    - build-pdf     # PDF 빌드 성공 보장
   on_fail: block_merge

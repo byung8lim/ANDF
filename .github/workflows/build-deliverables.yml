@@ -3,20 +3,60 @@ name: Build Deliverable PDFs
 on:
   push:
     paths:
-      - 'docs/산출물/**/*.md'
-      - 'scripts/build_docs.sh'
+      - '**'   # 모든 변경에서 gate-checks 실행 (required status check 대기 방지)
   pull_request:
     paths:
-      - 'docs/산출물/**/*.md'
-      - 'scripts/build_docs.sh'
+      - '**'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  gate-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check deliverable pollution (감사리포트·변경사유서·취합)
+        run: python scripts/check_deliverable_pollution.py
+        if: always()
+
+      - name: Verify traceability (Phase 0)
+        run: python scripts/verify_traceability.py --phase 0
+        if: always()
+
+      # M2: 브랜치명 의존 없이 Phase 1~5 항상 실행
+      # Phase 1~3: 참고 보고 (continue-on-error) — 착수 기록 없으면 경고
+      # Phase 4~5: 필수 차단
+      - name: Gate Phase 1 (참고)
+        run: python scripts/gate_check.py --phase 1
+        continue-on-error: true
+
+      - name: Gate Phase 2 (참고)
+        run: python scripts/gate_check.py --phase 2
+        continue-on-error: true
+
+      - name: Gate Phase 3 (참고)
+        run: python scripts/gate_check.py --phase 3
+        continue-on-error: true
+
+      # M2: Phase 4/5 독립 실행 — 4 실패해도 5 계속 (continue-on-error:false + continue step)
+      - name: Gate Phase 4 (차단)
+        run: python scripts/gate_check.py --phase 4
+        continue-on-error: false
+        id: gate4
+
+      - name: Gate Phase 5 (차단, Phase 4와 독립)
+        run: python scripts/gate_check.py --phase 5
+        continue-on-error: false
+        if: always()   # Phase 4 실패해도 항상 실행
+
   build-pdf:
     runs-on: ubuntu-latest
+    # M5: gate-checks와 완전 독립 — needs 없음
+    # gate-checks 실패해도 PDF 빌드는 계속 실행
+    # Gate 4/5 차단은 gate-checks job이 담당 (required status check 등록 필요)
 
     steps:
       - uses: actions/checkout@v4
@@ -34,23 +74,7 @@ jobs:
             fonts-noto-cjk \
             fonts-noto-cjk-extra
 
-      - name: Check deliverable pollution (감사리포트·변경사유서 혼입 차단)
-        run: python scripts/check_deliverable_pollution.py
-
-      - name: Verify traceability (R → AC → G chain)
-        run: python scripts/verify_traceability.py
-
-      - name: Gate check (Phase 4 착수 조건 — 선행 산출물 + 금지 파일)
-        if: >
-          contains(github.event.head_commit.message, 'phase4') ||
-          contains(github.event.head_commit.message, 'phase5') ||
-          contains(github.event.pull_request.title, 'phase4') ||
-          contains(github.event.pull_request.title, 'phase5')
-        run: |
-          pip install pyyaml -q
-          python scripts/gate_check.py --phase 4
-
-      - name: Build PDFs (changed .md only on push, all on PR)
+      - name: Build PDFs (changed .md only on push, all on PR/dispatch)
         run: |
           chmod +x scripts/build_docs.sh
           if [[ "${{ github.event_name }}" == "push" ]]; then

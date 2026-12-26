@@ -84,7 +84,8 @@ def main() -> None:
                     continue
                 try:
                     for line in f.read_text(errors="ignore").splitlines():
-                        if ac_id in line and G_PATTERN.search(line):
+                        # M3: ac_id in line은 AC1이 AC10에서 오탐. word boundary 사용
+                        if re.search(r'\b' + re.escape(ac_id) + r'\b', line) and G_PATTERN.search(line):
                             linked = True
                             break
                 except OSError:

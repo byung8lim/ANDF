@@ -12,6 +12,7 @@ import argparse
 FORBIDDEN_PATTERNS = [
     re.compile(r"감사리포트"),
     re.compile(r"변경사유서"),
+    re.compile(r"취합"),   # M5: 취합 파일도 docs/agents/ 위치여야 함
 ]
 
 
