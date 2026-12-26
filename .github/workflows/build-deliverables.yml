@@ -34,8 +34,11 @@ jobs:
             fonts-noto-cjk \
             fonts-noto-cjk-extra
 
+      - name: Check deliverable pollution (감사리포트·변경사유서 혼입 차단)
+        run: python scripts/check_deliverable_pollution.py
+
       - name: Verify traceability (R → AC → G chain)
-        run: python scripts/verify_traceability.py
+        run: python scripts/verify_traceability.py --phase 4
 
       - name: Build PDFs (changed .md only on push, all on PR)
         run: |
