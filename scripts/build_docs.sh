@@ -37,6 +37,11 @@ for md in "${TARGETS[@]}"; do
     [[ -f "$md" ]] || continue
     # README.md는 CI 안내 파일 — PDF 변환 제외
     [[ "$(basename "$md")" == "README.md" ]] && continue
+    # 감사리포트·변경사유서·취합은 docs/agents/ 위치여야 함 — WARN만, FAIL 아님
+    if echo "$md" | grep -qE "감사리포트|변경사유서|취합"; then
+        echo "WARN: $md 는 docs/agents/ 위치여야 함 — skip" | tee -a "$LOG_FILE"
+        continue
+    fi
     pdf="${md%.md}.pdf"
     echo -n "Converting $md → $pdf ... "
 

@@ -15,6 +15,23 @@
 - 사용자의 직접적인 채팅 지시는 본 문서의 내용보다 항상 우선합니다.
 - 결과보고는 항상 50줄이내로, 전문용어 사용 금지, 50줄 이상이면 보고내용 이어짐을 표시한다.
 
+### ANDF 집행 한계 및 에이전트 금지 행위 (Must)
+
+**ANDF 목표**: 에이전트의 실수 누락을 구조적으로 줄이는 것. 악의적 우회 완전 차단은 불가능하다.
+**집행 보증 순위**: CI pipeline > 사용자 발화 > Reviewer 에이전트
+
+**에이전트가 절대 혼자 할 수 없는 것 (위반 시 Reviewer 즉시 반려):**
+
+| 금지 행위 | 유일한 유효 경로 |
+|---|---|
+| Gate 통과 선언 | 사용자 발화 + `python scripts/gate_check.py --phase N` exit 0 |
+| 최종 승인(C9) | 사용자 발화만 |
+| Phase 착수 선언 | gate_check.py exit 0 없으면 착수 불가 |
+| "착수로 Gate 갈음" 발화 | 절대 금지 — Reviewer가 발견 시 해당 사이클 반려 |
+
+**에이전트 단독 수정 금지 파일** (PR + 사용자 승인 필요):
+- `harness.manifest.yaml`, `scripts/gate_check.py`, `.github/workflows/build-deliverables.yml`
+
 ### 산출물 vs 에이전트 간 교환 자료 원칙 (Must)
 
 | 구분 | 목적 | 언어·형식 | 분량 |
@@ -98,6 +115,9 @@
   - 사이클: 현황분석.md 작성 → 최종목표 달성경로 검증 (R-시리즈 완료 시 최종목표 달성 여부 확인; 미연결 R/목표 공백 발견 시 보완 후 확인 요청) → 사용자 확인 → log.md 기록. **확인 기록 없으면 Phase 1 착수 불가.**
   - 사용자 확인 직후 `docs/산출물/phase0/` 납품 문서 작성 의무 (02·03 PDF 포함).
 - **Gate 통과 (Phase 1 이후)**: 사용자 승인 없이 다음 Phase 진입 절대 금지.
+  - **Gate 집행**: `python scripts/gate_check.py --phase N` exit 0 + **사용자 명시 발화**만 Gate 통과로 인정.
+  - **오케스트레이터 Gate 통과 선언 절대 금지** — "착수로 갈음", "사실상 통과" 등 에이전트 단독 선언 무효.
+  - gate_check.py·harness.manifest.yaml은 `.github/CODEOWNERS` 보호 대상 — 에이전트 직접 수정 금지.
 - **납품 문서**: Gate 승인 직후 `docs/산출물/phaseN/` 작성 (`prompts/phaseN_산출물_작성.md` 준용). Phase 5 Gate 3 통과는 전 Phase 납품 문서 완비 조건. 예외: Phase 3 생략 → log.md 기록으로 대체; 아키텍처_AGENTS.md §1.1 N/A 선언 항목 면제.
 
 ### Phase 착수 필수 선행 산출물 (Must)
@@ -179,6 +199,7 @@ Gate 승인 보고에 아래 표 필수. **표 없으면 Gate 반려.**
 2. 비기능 요구사항 (성능·보안·운영·확장성)
 3. 주요 처리 흐름 목표 (예: 입력 → 처리 → 저장 → 출력 → 배포의 단계별 목표)
 4. Out of Scope (본 개편 범위 제외 항목)
+5. **AC-ID 매핑** — 각 R-ID에 대응하는 AC-ID 열 필수 (`R1-AC1`, `R1-AC2` …). R-ID 1개당 최소 1개 AC-ID. 오케스트레이터가 취합본에서 발급. (harness.manifest.yaml `traceability.ac_id_naming` 준용)
 
 ### 4.2 Phase 2 (아키텍처 문서) 필수 포함 항목
 1. System Component Diagram & Responsibilities

@@ -1,0 +1,14 @@
+# CODEOWNERS — ANDF Gate 보호 파일
+# 이 파일에 등록된 경로는 PR 없이 수정 불가 (에이전트 직접 수정 차단)
+# GitHub Settings > Branches > branch protection rule에서 "Require review from code owners" 활성화 필요
+
+# Gate 집행 스크립트 — 에이전트 직접 수정 시 PR + 사용자 승인 필요
+/scripts/gate_check.py @byung8lim
+/scripts/verify_traceability.py @byung8lim
+
+# ANDF SSOT — 무단 변경 차단
+/harness.manifest.yaml @byung8lim
+
+# 협업 규칙 문서
+/AGENTS.md @byung8lim
+/CLAUDE.md @byung8lim
