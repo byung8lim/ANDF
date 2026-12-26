@@ -10,10 +10,22 @@
 
 ## Claude 세션 기본 동작
 
-1. 세션 시작 시 `AGENTS.md`를 먼저 참조하여 현재 Phase/Cycle 상태를 파악합니다.
-2. `docs/agents/log.md`를 읽어 직전 사이클의 진행 상태와 역할 배정을 확인합니다.
-   - `log.md`가 없거나 Phase가 기록되지 않은 경우 → **Phase 0 착수**로 간주하고 즉시 아래 3단계를 실행합니다.
-3. **Phase 0 착수 절차** (log.md 미존재 또는 Phase 0 미완료 시 자동 실행):
+1. **세션 시작 시 반드시 아래 확인 요청을 사용자에게 출력한다. 착수 전 의무.**
+
+```
+## 세션 시작 확인 요청
+아래를 직접 확인 후 알려주세요:
+1. docs/agents/log.md 존재 여부 (있음/없음)
+2. log.md의 현재 Phase/Cycle (있는 경우)
+3. docs/agents/ 하위 cycle-* 디렉토리 수 (Cycle 카운터)
+
+→ 확인 결과 없이 작업 착수 금지
+```
+
+2. 사용자 확인 결과를 받은 후:
+   - `log.md` 없음 → **Phase 0 착수 절차** 즉시 실행 (아래 3단계)
+   - `log.md` 있음 → 현재 Phase/Cycle 파악 후 오케스트레이터 역할 수행
+3. **Phase 0 착수 절차** (log.md 미존재 또는 Phase 0 미완료 시):
    a. `docs/agents/` 디렉토리가 없으면 생성합니다.
    b. `docs/agents/phase0/현황분석.md` 파일을 작성합니다 (`docs/산출물규격/phase0_현황분석/현황분석_규격.md` 양식 준수).
    c. 작성 완료 후 사용자에게 확인을 요청하고, 확인되면 `docs/agents/log.md`에 Phase 0 완료를 기록합니다.
