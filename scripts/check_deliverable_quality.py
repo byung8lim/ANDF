@@ -41,7 +41,15 @@ REQUIRED_SECTIONS: dict[int, list[tuple[str, re.Pattern]]] = {
     2: [
         ("R-ID/AC-ID 매핑", re.compile(r'R\d+-AC\d+')),
         ("컴포넌트/아키텍처", re.compile(r'(컴포넌트|component|아키텍처|architecture)', re.I)),
-        ("데이터 흐름", re.compile(r'(데이터.{0,4}흐름|data.{0,4}flow)', re.I)),
+        ("데이터 흐름", re.compile(r'(데이터.{0,4}흐름|data.{0,4}flow|step.{0,10}data|input.{0,10}output)', re.I)),
+        # §4.2: 다이어그램 (mermaid 코드블록 또는 이미지 링크)
+        ("구성도 다이어그램", re.compile(r'(```mermaid|!\[.*구성|!\[.*diagram)', re.I)),
+        # §4.2: 데이터 스키마/ERD
+        ("데이터 스키마/ERD", re.compile(r'(erDiagram|ER\s*diagram|데이터.{0,4}스키마|schema|ERD|엔티티)', re.I)),
+        # §4.2: UI 화면 목록 또는 N/A 선언
+        ("UI 화면 목록 또는 N/A", re.compile(r'(화면.{0,6}목록|UI.{0,6}목록|wf_\d+|N\/A.*UI|UI.*N\/A)', re.I)),
+        # §4.2: 요구사항 추적 매트릭스
+        ("추적 매트릭스", re.compile(r'(추적|traceability|matrix|R\d+.*컴포넌트|컴포넌트.*R\d+)', re.I)),
     ],
     3: [
         ("설계 명세", re.compile(r'(설계|design|명세|spec)', re.I)),
