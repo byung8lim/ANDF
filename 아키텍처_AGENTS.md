@@ -226,9 +226,87 @@ docs/agents/phase2-아키텍처/
 docs/design/
   diagrams/        # UI 와이어프레임 (wf_NN_*.png)
   pdf/             # 통합 설계서, 화면 목록 파일
+docs/산출물/phase2/
+  diagrams/
+    system-architecture.pptx      # 시스템 구성도 (draw.io → PPTX)
+    software-architecture.pptx    # 소프트웨어 구성도 (draw.io → PPTX)
+    network-architecture.pptx     # 네트워크 구성도 (draw.io → PPTX)
+    erd/
+      00_주제영역_개요.png          # 주제영역 전체 관계도 (draw.io → PNG)
+      01_<주제영역명>.png           # 주제영역별 ERD (draw.io → PNG)
+      02_<주제영역명>.png
+      ...
 ```
 
 > `api_contract.md`는 §4.1 API 단일 버전 계약 파일로, 프론트엔드·백엔드·상세설계·prompts 모두 이 파일을 참조한다.
+
+---
+
+## §9.1 다이어그램 작성 지침 (Must)
+
+### 도구 및 출력 형식
+
+| 다이어그램 | 작성 도구 | 출력 형식 | 저장 경로 |
+|---|---|---|---|
+| 시스템 구성도 | draw.io | PPTX | `docs/산출물/phase2/diagrams/system-architecture.pptx` |
+| 소프트웨어 구성도 | draw.io | PPTX | `docs/산출물/phase2/diagrams/software-architecture.pptx` |
+| 네트워크 구성도 | draw.io | PPTX | `docs/산출물/phase2/diagrams/network-architecture.pptx` |
+| 주제영역별 ERD | draw.io | PNG | `docs/산출물/phase2/diagrams/erd/NN_<주제영역명>.png` |
+
+> **참조 샘플**: `C:\dev\workspace\ANDF\산출물샘플\`
+> - `상세설계산출물-시스템아키텍처.pptx` — 시스템 구성도 형식 참조
+> - `상세설계산출물-소프트웨어아키텍처.pptx` — 소프트웨어 구성도 형식 참조
+> - `상세설계산출물-네트워크구성도.pptx` — 네트워크 구성도 형식 참조
+> - `ERD/` 디렉토리 — ERD PNG 형식 참조
+
+### 시스템·소프트웨어·네트워크 구성도 작성 규칙 (draw.io → PPTX)
+
+1. **draw.io에서 작성** 후 File → Export → PPTX로 내보내기
+2. 슬라이드 1장에 전체 구성도 배치 (복잡한 경우 Zone·영역별 분할 가능)
+3. **필수 표현 요소**:
+   - Zone/영역 경계 (DMZ, 내부망, 외부망 등)
+   - 컴포넌트/서버 아이콘 + 이름
+   - 연결선 + 프로토콜/포트 (예: TLS, 10G, WAN)
+   - 이중화·HA 구성 명시 (Active/DR 등)
+4. 범례(Legend) 슬라이드 또는 범례 박스 포함
+5. 슬라이드 제목: `[프로젝트명] — 시스템/소프트웨어/네트워크 구성도`
+
+### 주제영역별 ERD 작성 규칙 (draw.io → PNG)
+
+1. **전체 주제영역 개요도** 1장 필수 (`00_주제영역_개요.png`):
+   - 주제영역 박스 나열 + 주제영역 간 관계 화살표
+   - 각 박스에 주제영역명(한국어) + 영문 도메인명
+   - 왼쪽에 "핵심 관계" 요약 박스
+
+2. **주제영역별 상세 ERD** (각 PNG 파일):
+   - 슬라이드 상단: 주제영역명(대제목) + 영문 도메인명(소제목)
+   - 왼쪽: "핵심 관계" 요약 박스 (엔티티 간 흐름, 핵심 설계 결정 2~4줄)
+   - 각 엔티티 박스 필수 항목:
+     ```
+     entity_name
+     한국어명 (색상 강조)
+     PK: pk_field_name
+     FK: fk_field_name, ...
+     역할: 이 엔티티의 역할을 한 줄로
+     관계: 연관 엔티티와의 관계 한 줄로
+     ```
+   - 관계선: 카디널리티 표기 필수 (1:N, N:M 등), 화살표 방향 명시
+
+3. **draw.io에서 PNG 내보내기**: File → Export → PNG, Scale 1.5× 이상 (고해상도)
+
+### Gate 조건 추가
+
+Phase 2 Gate 2 통과를 위해 아래 파일이 모두 존재해야 한다:
+
+| 파일 | 존재 여부 확인 명령 |
+|---|---|
+| `docs/산출물/phase2/diagrams/system-architecture.pptx` | `ls docs/산출물/phase2/diagrams/` |
+| `docs/산출물/phase2/diagrams/software-architecture.pptx` | 동일 |
+| `docs/산출물/phase2/diagrams/network-architecture.pptx` | 동일 |
+| `docs/산출물/phase2/diagrams/erd/00_주제영역_개요.png` | `ls docs/산출물/phase2/diagrams/erd/` |
+| 주제영역별 ERD PNG (1개 이상) | 동일 |
+
+> DB 없음 선언 시 ERD 면제. `docs/산출물/phase2/diagrams/` 자체가 없거나 위 파일 중 하나라도 없으면 Gate 반려.
 
 ---
 
