@@ -56,6 +56,27 @@
 **에이전트 단독 수정 금지 파일** (PR + 사용자 승인 필요):
 - `harness.manifest.yaml`, `scripts/gate_check.py`, `.github/workflows/build-deliverables.yml`
 
+### 산출물 작성 착수 전 품질검사 기준 확인 의무 (Must — #56)
+
+**납품 문서 작성 착수 전**, 오케스트레이터는 아래 체크리스트를 사용자에게 제시하고 확인을 받은 후 착수한다.
+
+```
+## Phase N 산출물 작성 착수 — 품질검사 기준 확인
+
+작성 전 아래 기준을 확인해 주세요:
+1. 필수 섹션 목록 (check_deliverable_quality.py REQUIRED_SECTIONS[N])
+2. draw.io 다이어그램 파일 목록 (Phase 2: §4.2 참조)
+3. R-ID 커버리지 기준 (승인된 R-ID 전체 반영 여부)
+4. 스텁 금지 기준 (본문 200자 이상, TODO/TBD 없음)
+
+→ 위 기준을 숙지한 상태로 작성에 착수합니다.
+   확인 후 "착수"라고 말씀해 주세요.
+```
+
+**에이전트가 혼자 착수 불가** — 사용자 "착수" 응답 없이 산출물 초안 작성 시작 금지.
+
+> Phase별 품질검사 기준 상세: `python scripts/check_deliverable_quality.py --help` 또는 `REQUIRED_SECTIONS` 딕셔너리 참조.
+
 ### 산출물 vs 에이전트 간 교환 자료 원칙 (Must)
 
 | 구분 | 목적 | 언어·형식 | 분량 |

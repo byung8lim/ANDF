@@ -77,10 +77,25 @@ PHASE_ARTIFACTS = {
     1: ["docs/산출물/phase0/02_요구사항_정의서.pdf",
         "docs/산출물/phase0/03_GAP_분석_결과서.pdf"],
     2: ["docs/산출물/phase1/02_기능목표_정의서.pdf"],
-    3: ["docs/산출물/phase2/01_아키텍처_정의서.pdf"],
+    # Phase 3 착수: 아키텍처 정의서 PDF + draw.io 다이어그램 3종 + ERD 개요 (#54)
+    3: ["docs/산출물/phase2/01_아키텍처_정의서.pdf",
+        "docs/산출물/phase2/diagrams/system-architecture.pptx",
+        "docs/산출물/phase2/diagrams/software-architecture.pptx",
+        "docs/산출물/phase2/diagrams/network-architecture.pptx",
+        "docs/산출물/phase2/diagrams/erd/00_주제영역_개요.png"],
     4: [],   # phase3 OR skip record — checked separately
     5: ["docs/산출물/phase4/02_단위테스트_절차서.pdf",
         "docs/산출물/phase4/03_통합테스트_절차서.pdf"],
+}
+
+# Phase N 착수 시 품질검사를 필수 실행하는 선행 MD 파일 목록 (#55)
+# key: 착수 Phase, value: (md_path, quality_phase)
+PHASE_QUALITY_CHECKS: dict[int, list[tuple[str, int]]] = {
+    2: [("docs/산출물/phase1/02_기능목표_정의서.md", 1)],
+    3: [("docs/산출물/phase2/01_아키텍처_정의서.md", 2)],
+    4: [("docs/산출물/phase3/01_소프트웨어설계서.md", 3)],
+    5: [("docs/산출물/phase4/02_단위테스트_절차서.md", 4),
+        ("docs/산출물/phase4/03_통합테스트_절차서.md", 4)],
 }
 
 FORBIDDEN_PATTERNS = ["감사리포트", "변경사유서", "취합"]
@@ -103,7 +118,7 @@ def main() -> None:
     errors: list[str] = []
     warnings: list[str] = []
 
-    # 1. 선행 산출물 확인 + 품질 검수
+    # 1. 선행 산출물 확인
     required = PHASE_ARTIFACTS.get(args.phase, [])
     if args.phase == 4:
         # Phase 3 산출물 OR skip 승인 기록 중 하나 필요
@@ -112,11 +127,8 @@ def main() -> None:
         skip_logged = False
         if log.exists():
             content = log.read_text(errors="ignore")
-            # "GATE-SKIP phase3" 가 승인 맥락에 있어야 함
-            # "Rejected; do not approve GATE-SKIP phase3" 같은 거부 문구 제외
             for line in content.splitlines():
                 if "GATE-SKIP phase3" in line:
-                    # 거부/반려 맥락이면 무효
                     if not re.search(r'(reject|반려|거부|not approve|승인\s*안)', line, re.I):
                         skip_logged = True
                         break
@@ -126,14 +138,21 @@ def main() -> None:
         missing = check_artifacts(required)
         for m in missing:
             errors.append(f"MISSING ARTIFACT: {m}")
-        # 품질 검수: .md 원본 파일 대상 (PDF 대신)
-        if args.check_content and not missing:
-            for pdf_path in required:
-                md_path = pdf_path.replace(".pdf", ".md")
-                if pathlib.Path(md_path).exists():
-                    errors.extend(check_quality(md_path, args.phase - 1))
 
-    # 2. Phase 4+ traceability 검증 (M3: --phase 명시 전달)
+    # 2. 필수 산출물 품질검사 — Phase 착수 완료 조건 (#55)
+    # --check-content 플래그 없이도 항상 실행 (선행 산출물 존재 시)
+    for md_path, q_phase in PHASE_QUALITY_CHECKS.get(args.phase, []):
+        if pathlib.Path(md_path).exists():
+            print(f"  품질검사: {md_path} (Phase {q_phase})")
+            errors.extend(check_quality(md_path, q_phase))
+        else:
+            # MD 파일 없으면 품질검사 불가 — MISSING ARTIFACT로 이미 잡힘
+            warnings.append(f"WARN: 품질검사 대상 MD 없음 — {md_path}")
+    # --check-content 는 하위 호환용으로 유지 (이미 위에서 실행됨)
+    if args.check_content:
+        warnings.append("INFO: --check-content 플래그는 무시됨 (품질검사는 항상 실행)")
+
+    # 3. Phase 4+ traceability 검증 (M3: --phase 명시 전달)
     if args.phase >= 4:
         result = subprocess.run(
             [sys.executable, "scripts/verify_traceability.py", "--phase", str(args.phase)],
@@ -144,12 +163,12 @@ def main() -> None:
         else:
             print(f"  traceability: {result.stdout.strip()}")
 
-    # 3. 금지 파일 패턴 확인
+    # 4. 금지 파일 패턴 확인
     violations = check_forbidden_patterns(args.deliverables_dir, FORBIDDEN_PATTERNS)
     for v in violations:
         errors.append(f"FORBIDDEN FILE IN 산출물: {v}")
 
-    # 4. 에이전트 Gate 선언 패턴 경고
+    # 5. 에이전트 Gate 선언 패턴 경고
     decl_warns = check_agent_declaration(args.agents_dir)
     warnings.extend(decl_warns)
 
