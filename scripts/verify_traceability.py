@@ -65,11 +65,15 @@ def main() -> None:
 
     gaps: list[str] = []
 
-    # R → AC 연결 검증
-    for r_id in sorted(r_map):
-        matched = [ac for ac in ac_map if ac.startswith(r_id + "-AC")]
-        if not matched:
-            gaps.append(f"MISSING AC-ID for {r_id}  (defined at {r_map[r_id][0]})")
+    # R → AC 연결 검증 (Phase >= 1만 적용; Phase 0은 R-시리즈 초안 단계)
+    if args.phase >= 1:
+        for r_id in sorted(r_map):
+            matched = [ac for ac in ac_map if ac.startswith(r_id + "-AC")]
+            if not matched:
+                if args.phase >= 3:
+                    gaps.append(f"MISSING AC-ID for {r_id}  (defined at {r_map[r_id][0]})")
+                else:
+                    print(f"WARN: {r_id} has no AC-ID (OK for Phase {args.phase} < 3)")
 
     # AC → G 연결 검증 (Phase >= 3만 적용; Phase < 3은 G-ID 아직 미정의)
     if args.phase >= 3:
