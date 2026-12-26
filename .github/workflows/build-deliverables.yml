@@ -41,9 +41,30 @@ jobs:
         run: python scripts/gate_check.py --phase 3
         continue-on-error: true
 
+      # 품질 검수: Phase 4/5 착수 전 선행 산출물 내용 검수
+      - name: Quality Check Phase 1~3 deliverables (참고)
+        run: |
+          for phase in 1 2 3; do
+            for md in docs/산출물/phase${phase}/*.md; do
+              [ -f "$md" ] && python scripts/check_deliverable_quality.py --phase $phase --file "$md" || true
+            done
+          done
+        continue-on-error: true
+        if: always()
+
+      - name: Quality Check Phase 4 deliverables (차단)
+        run: |
+          fail=0
+          for md in docs/산출물/phase4/*.md; do
+            [ -f "$md" ] && python scripts/check_deliverable_quality.py --phase 4 --file "$md" || fail=1
+          done
+          exit $fail
+        if: always()
+        continue-on-error: false
+
       # M2: Phase 4/5 독립 실행 — 4 실패해도 5 계속 (continue-on-error:false + continue step)
       - name: Gate Phase 4 (차단)
-        run: python scripts/gate_check.py --phase 4
+        run: python scripts/gate_check.py --phase 4 --check-content
         continue-on-error: false
         id: gate4
 
