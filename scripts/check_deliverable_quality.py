@@ -91,6 +91,32 @@ def collect_approved_r_ids(agents_dir: pathlib.Path) -> set[str]:
     return ids
 
 
+PHASE2_DIAGRAM_FILES = [
+    # (상대경로, DB없음N/A여부) — file_path의 부모를 기준으로 diagrams/ 검색
+    ("diagrams/system-architecture.pptx", False),
+    ("diagrams/software-architecture.pptx", False),
+    ("diagrams/network-architecture.pptx", False),
+    ("diagrams/erd/00_주제영역_개요.png", True),  # DB없음 선언 시 N/A
+]
+
+
+def check_phase2_diagrams(deliverable_dir: pathlib.Path) -> list[str]:
+    """Phase 2 아키텍처_AGENTS.md §9.1: draw.io 다이어그램 파일 존재 확인"""
+    errors: list[str] = []
+    for rel, db_optional in PHASE2_DIAGRAM_FILES:
+        target = deliverable_dir / rel
+        if not target.exists():
+            note = " (DB없음 선언 시 N/A)" if db_optional else ""
+            errors.append(f"DIAGRAM MISSING: {target}{note} — 아키텍처_AGENTS.md §9.1")
+    # ERD 디렉토리에 주제영역 PNG가 1개 이상 있는지
+    erd_dir = deliverable_dir / "diagrams" / "erd"
+    if erd_dir.exists():
+        pngs = [f for f in erd_dir.iterdir() if f.suffix.lower() == ".png"]
+        if len(pngs) < 2:  # 개요도 + 최소 1개 주제영역
+            errors.append(f"ERD MISSING: diagrams/erd/ 에 주제영역 PNG 1개 이상 필요 (현재 {len(pngs)}개) — 아키텍처_AGENTS.md §9.1")
+    return errors
+
+
 def check_file(file_path: pathlib.Path, phase: int, agents_dir: pathlib.Path) -> list[str]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -141,6 +167,11 @@ def check_file(file_path: pathlib.Path, phase: int, agents_dir: pathlib.Path) ->
                     f"R-ID MISSING IN DOC: {sorted(missing_r)} — "
                     f"{file_path} 에서 미언급"
                 )
+
+    # Phase 2: draw.io 다이어그램 파일 존재 확인 (아키텍처_AGENTS.md §9.1)
+    if phase == 2:
+        deliverable_dir = file_path.parent
+        errors.extend(check_phase2_diagrams(deliverable_dir))
 
     return errors
 

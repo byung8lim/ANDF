@@ -239,6 +239,14 @@ Gate 승인 보고에 아래 표 필수. **표 없으면 Gate 반려.**
 4. 평가·검증 엔진 (해당 도메인에 맞는 품질 측정 방법)
 5. Requirement Traceability Matrix (R-시리즈 vs. Architecture Components)
 
+**다이어그램 작성 의무 (Must — 아키텍처_AGENTS.md §9.1 준수)**:
+- **시스템 구성도**: draw.io 작성 → PPTX 내보내기 → `docs/산출물/phase2/diagrams/system-architecture.pptx`
+- **소프트웨어 구성도**: draw.io 작성 → PPTX 내보내기 → `docs/산출물/phase2/diagrams/software-architecture.pptx`
+- **네트워크 구성도**: draw.io 작성 → PPTX 내보내기 → `docs/산출물/phase2/diagrams/network-architecture.pptx`
+- **주제영역별 ERD**: draw.io 작성 → PNG 내보내기 → `docs/산출물/phase2/diagrams/erd/` (DB 없음 선언 시 N/A)
+- 작성 형식·규칙: **아키텍처_AGENTS.md §9.1** 참조
+- 참조 샘플: `C:\dev\workspace\ANDF\산출물샘플\` (시스템/소프트웨어/네트워크 구성도 PPTX, ERD PNG)
+
 ---
 
 ## 5. 구현 워크플로 (Phase 4)
